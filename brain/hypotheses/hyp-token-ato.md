@@ -6,7 +6,7 @@ tables: [provisioning, authorization]
 fraud_types: [TOKEN_ACCOUNT_TAKEOVER]
 status: proven
 source_problem: seed
-reused_by: []
+reused_by: [token-ato-realtime]
 ---
 
 # Wallet ATO: weakly-verified re-provisioning followed by young-token spend
@@ -23,6 +23,10 @@ The token is young, born of a RE_PROVISION, and weakly verified.
 - SH5: burst of spend concentrated in the token's first N days
 
 **Feature families:** [[feat-token-age]], [[feat-velocity-windows]] (token entity)
+
+**Update (token-ato-realtime, 2026-07):** SH1 (young token age) REJECTED on
+evidence — the riding token is the victim's original one. Express SH2–SH4 at
+CARD level instead: [[feat-card-prov-risk]] (26x lift). See [[ti-token-age-no-lift]].
 
 **Gotcha:** most auths have NULL token_id — features must default cleanly
 (e.g. token_age = NULL → large sentinel or separate has_token flag), or the model

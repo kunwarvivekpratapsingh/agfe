@@ -6,7 +6,7 @@ tables: [authorization]
 entities: [pan_token, merchant_id, token_id]
 status: proven
 source_problem: seed
-reused_by: []
+reused_by: [token-ato-realtime]
 ---
 
 # Velocity windows: count / sum per entity over 1h, 24h, 7d, 30d

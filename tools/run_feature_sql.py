@@ -32,7 +32,9 @@ def main() -> None:
     sql = Path(args.sql_file).read_text(encoding="utf-8")
     con = duckdb.connect()
     for p in TABLES.glob("*.parquet"):
-        con.execute(f"CREATE VIEW {p.stem} AS SELECT * FROM read_parquet('{p.as_posix()}')")
+        # "authorization" is a reserved SQL keyword -> views must be created and
+        # referenced with quoted identifiers
+        con.execute(f"CREATE VIEW \"{p.stem}\" AS SELECT * FROM read_parquet('{p.as_posix()}')")
 
     con.execute(f"CREATE TEMP TABLE _feat AS {sql}")
     n = con.sql("SELECT count(*) FROM _feat").fetchone()[0]
@@ -56,7 +58,7 @@ def main() -> None:
                 SELECT avg(CASE WHEN f.auth_id IS NOT NULL THEN "{c}"::DOUBLE END),
                        avg(CASE WHEN f.auth_id IS NULL     THEN "{c}"::DOUBLE END)
                 FROM _feat t
-                JOIN authorization a USING (auth_id)
+                JOIN "authorization" a USING (auth_id)
                 LEFT JOIN fraud f USING (auth_id)
                 WHERE a.auth_decision = 'APPROVED'
             ''').fetchone()

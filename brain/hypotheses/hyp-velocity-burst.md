@@ -6,7 +6,7 @@ tables: [authorization]
 fraud_types: [CARD_NOT_PRESENT, COUNTERFEIT, TOKEN_ACCOUNT_TAKEOVER]
 status: proven
 source_problem: seed
-reused_by: []
+reused_by: [token-ato-realtime]
 ---
 
 # Compromised cards show transaction bursts vs their own baseline

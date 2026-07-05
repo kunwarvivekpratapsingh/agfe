@@ -5,7 +5,7 @@ tags: [fraud, labels]
 tables: [fraud]
 status: proven
 source_problem: seed
-reused_by: []
+reused_by: [token-ato-realtime]
 ---
 
 # Fraud labels mature 2–45 days after the transaction

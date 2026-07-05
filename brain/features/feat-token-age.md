@@ -6,7 +6,7 @@ tables: [provisioning, authorization]
 entities: [token_id]
 status: proven
 source_problem: seed
-reused_by: []
+reused_by: [token-ato-realtime]
 ---
 
 # Token age and provisioning-quality features
