@@ -1,0 +1,15 @@
+mcc,mcc_description,internal_category
+4722,Travel Agencies and Tour Operators,travel
+5200,Home Supply Warehouse Stores,home
+5311,Department Stores,shopping_pos
+5411,"Grocery Stores, Supermarkets",grocery_pos
+5411,"Grocery Stores, Supermarkets",grocery_net
+5541,Service Stations (Fuel),gas_transport
+5812,"Eating Places, Restaurants",food_dining
+5945,"Hobby, Toy and Game Shops",kids_pets
+5964,Direct Marketing - Catalog/E-commerce,shopping_net
+5968,Direct Marketing - Subscription Merchants,misc_net
+5999,Miscellaneous Retail Stores,misc_pos
+7230,Beauty and Barber Shops,personal_care
+7996,"Amusement Parks, Circuses, Fortune Tellers",entertainment
+7997,"Membership Clubs (Sports, Health)",health_fitness
