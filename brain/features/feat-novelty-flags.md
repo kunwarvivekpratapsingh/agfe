@@ -6,7 +6,7 @@ tables: [authorization]
 entities: [pan_token]
 status: proven
 source_problem: seed
-reused_by: [token-ato-realtime]
+reused_by: [token-ato-realtime, friendly-fraud-dispute]
 ---
 
 # Novelty flags: first-time card × {merchant, mcc, state, channel}

@@ -5,24 +5,27 @@ do not hand-edit. Every pipeline stage reads this file FIRST, opens the
 entries whose tags match the problem, and marks what it reused.
 
 ## problems (solved problem statements)
+- [prob-friendly-fraud-dispute](problems/prob-friendly-fraud-dispute.md) — Friendly fraud / chargeback abuse — first-party dispute triage | tags: friendly-fraud,chargeback,dispute,first-party,offline,label-design | candidate | reused: 0
 - [prob-token-ato-realtime](problems/prob-token-ato-realtime.md) — Real-time scoring of authorizations for wallet/token account-takeover | tags: token,provisioning,ato,real-time | proven | reused: 0
 
 ## column-packs (curated column shortlists per problem type)
+- [pack-friendly-fraud](column-packs/pack-friendly-fraud.md) — Column pack: friendly-fraud / chargeback-abuse problems | tags: friendly-fraud,chargeback,dispute,first-party,offline | candidate | reused: 0
 - [pack-token-ato](column-packs/pack-token-ato.md) — Column pack: wallet/token account-takeover problems | tags: token,provisioning,ato,real-time | proven | reused: 0
 
 ## hypotheses (reusable hypothesis patterns)
-- [hyp-behavior-shift](hypotheses/hyp-behavior-shift.md) — Fraud spend deviates from the card's own amount / category / hour profile | tags: profile,amount,mcc,cnp | proven | reused: 1
+- [hyp-behavior-shift](hypotheses/hyp-behavior-shift.md) — Fraud spend deviates from the card's own amount / category / hour profile | tags: profile,amount,mcc,cnp | proven | reused: 2
 - [hyp-card-testing](hypotheses/hyp-card-testing.md) — Small probe authorizations (or $1 holds) precede the real hit | tags: pre-auth,card-testing,cnp | proven | reused: 0
+- [hyp-friendly-fraud-signals](hypotheses/hyp-friendly-fraud-signals.md) — Friendly fraud is a dispute-behaviour + repeat-actor signal, not a transaction anomaly | tags: friendly-fraud,chargeback,dispute,first-party,offline | candidate | reused: 0
 - [hyp-geo-impossible](hypotheses/hyp-geo-impossible.md) — Fraud transactions violate physical travel feasibility or home-range norms | tags: geo,counterfeit,lost-stolen | proven | reused: 0
 - [hyp-token-ato](hypotheses/hyp-token-ato.md) — Wallet ATO: weakly-verified re-provisioning followed by young-token spend | tags: token,provisioning,ato | proven | reused: 1
 - [hyp-velocity-burst](hypotheses/hyp-velocity-burst.md) — Compromised cards show transaction bursts vs their own baseline | tags: velocity,cnp,counterfeit,card-testing | proven | reused: 1
 
 ## features (proven feature families)
-- [feat-amount-zscore](features/feat-amount-zscore.md) — Amount z-score vs the card's own trailing distribution | tags: amount,profile | proven | reused: 1
+- [feat-amount-zscore](features/feat-amount-zscore.md) — Amount z-score vs the card's own trailing distribution | tags: amount,profile | proven | reused: 2
 - [feat-card-prov-risk](features/feat-card-prov-risk.md) — Card-level provisioning attack-path features | tags: token,provisioning,ato,card-level | proven | reused: 0
 - [feat-decline-pressure](features/feat-decline-pressure.md) — Decline pressure: trailing decline counts and ratios | tags: velocity,declines | proven | reused: 0
 - [feat-geo-distance](features/feat-geo-distance.md) — Geo distance and implied travel speed | tags: geo | proven | reused: 0
-- [feat-novelty-flags](features/feat-novelty-flags.md) — Novelty flags: first-time card × {merchant, mcc, state, channel} | tags: novelty,cross-entity | proven | reused: 1
+- [feat-novelty-flags](features/feat-novelty-flags.md) — Novelty flags: first-time card × {merchant, mcc, state, channel} | tags: novelty,cross-entity | proven | reused: 2
 - [feat-token-age](features/feat-token-age.md) — Token age and provisioning-quality features | tags: token,provisioning | proven | reused: 1
 - [feat-velocity-windows](features/feat-velocity-windows.md) — Velocity windows: count / sum per entity over 1h, 24h, 7d, 30d | tags: velocity,card,merchant | proven | reused: 1
 
@@ -31,4 +34,6 @@ entries whose tags match the problem, and marks what it reused.
 - [ti-declines-absent-downstream](table-insights/ti-declines-absent-downstream.md) — Declined authorizations never reach clearing_settlement or fraud | tags: authorization,clearing | proven | reused: 0
 - [ti-fuel-holds](table-insights/ti-fuel-holds.md) — Fuel (MCC 5541) pre-auth holds are flat status checks, not spend estimates | tags: pre-auth,fuel | proven | reused: 0
 - [ti-label-maturity](table-insights/ti-label-maturity.md) — Fraud labels mature 2–45 days after the transaction | tags: fraud,labels | proven | reused: 1
+- [ti-no-firstparty-label](table-insights/ti-no-firstparty-label.md) — There is no first-party (friendly) fraud label in the current data model | tags: friendly-fraud,dispute,labels,data-gap | proven | reused: 0
+- [ti-offline-unlocks-future-windows](table-insights/ti-offline-unlocks-future-windows.md) — OFFLINE problems unlock post-transaction (future) windows — use them | tags: temporal,offline,future-windows,friendly-fraud | proven | reused: 0
 - [ti-token-age-no-lift](table-insights/ti-token-age-no-lift.md) — Dead end: token age at spend does not separate fraud in this data | tags: token,provisioning,dead-end | rejected | reused: 0
