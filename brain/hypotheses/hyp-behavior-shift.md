@@ -6,7 +6,7 @@ tables: [authorization, ref_card_account]
 fraud_types: [CARD_NOT_PRESENT, LOST_STOLEN]
 status: proven
 source_problem: seed
-reused_by: [token-ato-realtime]
+reused_by: [token-ato-realtime, friendly-fraud-dispute]
 ---
 
 # Fraud spend deviates from the card's own amount / category / hour profile
