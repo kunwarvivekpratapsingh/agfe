@@ -1,42 +1,47 @@
 ---
 name: fe-features
-description: Build the Feature Space — concrete feature specs with executable, validated SQL for every supported sub-hypothesis, with provenance and leakage guarantees. Stage 4 of /fe, also usable standalone.
+description: Build the Feature Space — concrete feature specs for every sub-hypothesis, each with window class, leakage guarantee, and BOTH SQL and PySpark forms. Generation and suggestion ONLY — execution/validation belongs to /fe-validate. Stage 4 of /fe, also usable standalone.
 argument-hint: <workspace slug>
 ---
 
-# /fe-features — Feature Space
+# /fe-features — Feature Space (generation only)
 
-Goal: convert every SUPPORTED (and promising WEAK) sub-hypothesis into concrete,
-named, leakage-safe features with SQL that has actually been executed against
-`data/tables/*.parquet`.
+Goal: convert every promising sub-hypothesis into concrete, named, leakage-safe
+feature SPECS a scientist can take straight into their environment. This skill
+designs and writes queries; it never executes them — that separation lets the
+pipeline run with zero data access (the normal production mode).
 
 ## Inputs to load first
-`02_hypotheses.md`, `recall.md`, relevant `brain/features/*.md` (they contain
-tested SQL templates — start from them, don't retype from memory),
-`knowledge/schemas/*.md` for exact column names.
+`02_hypotheses.md`, `01_understanding.md` (temporal design is binding),
+`recall.md`, relevant `brain/features/*.md` (tested templates — start from
+them), `knowledge/temporal_framework.md` §5 for the point-in-time patterns.
 
 ## Naming convention
-`{entity}_{measure}_{window}` — e.g. `card_txn_cnt_1h`, `merch_decline_ratio_24h`,
-`token_age_days`. Entities: `card` (pan_token), `acct`, `merch`, `token`, `mcc`.
-Flags read as booleans: `first_time_merchant`, `speed_infeasible_flag`.
+`{entity}_{measure}_{window}` — `card_txn_cnt_1h`, `card_amt_z_30d`,
+`merch_decline_ratio_24h`, `hours_since_last_prov`. Ratio features:
+`{entity}_{measure}_{short}_vs_{long}`. Flags read as booleans.
 
 ## Procedure
 
-1. For each sub-hypothesis, spec its features (typically 1-4). Reuse brain SQL
-   templates wherever recall matched; adapt windows/entities as the hypothesis
-   requires; write NEW SQL only for recall gaps.
-2. Write ONE duckdb SQL file per feature GROUP (one group per main hypothesis is
-   a good default) in `workspaces/<slug>/features/`. Each file must:
-   - anchor on `authorization` (auth_id spine),
-   - use window functions with the current row excluded, or joins constrained
-     by timestamps, so it is point-in-time-safe by construction,
-   - run standalone via `python tools/run_feature_sql.py <file>` (which
-     registers all parquet tables as views and executes the file).
-3. **Execute every file.** Fix until it runs. Then sanity-check output:
-   row count == authorization rows (or documented subset), null rates sensible,
-   and a label-contrast (mean for fraud vs legit via fraud join) showing the
-   expected direction. Record the numbers.
-4. Compile the feature dictionary.
+1. For each sub-hypothesis with verdict EXPECTED_* or SUPPORTED, spec 1-4
+   features from the generation grid (framework §4): the licensed entity ×
+   measure, 2-3 windows spanning one burst and one baseline, plus the
+   short÷long ratio when a burst window exists. Profile features get a
+   `history_depth` companion.
+2. **Column check:** every column in every query must appear in the catalog
+   (`tools/catalog.py show table.column`) or a brain entry. Demo-available
+   columns get the SQL form against `data/tables/`; prod-only columns get the
+   PySpark form only, flagged `prod_only`.
+3. Write per main hypothesis:
+   - `features/<hN>_<name>.sql` — duckdb form (demo-runnable; anchor on the
+     `"authorization"` spine — keep the quotes, reserved word)
+   - `features/<hN>_<name>_spark.py` — PySpark form using production column
+     names from the catalog, following framework §5 patterns exactly
+4. Every feature documents its **leakage guarantee**: which timestamp bound
+   protects it, per the temporal design. Fraud-history features window on
+   report_ts. Framework §6 red-flags are rejection criteria.
+5. Compile the feature dictionary. All statuses start at `DRAFT` —
+   /fe-validate upgrades to VALIDATED with measured numbers, or FAILED.
 
 ## Output — `workspaces/<slug>/03_features.md`
 
@@ -44,23 +49,27 @@ Flags read as booleans: `first_time_merchant`, `speed_infeasible_flag`.
 # Feature Space: <title>
 
 ## Summary
-N features | reused: a, adapted: b, new: c | all SQL executed ✅
+N features | reused: a, adapted: b, new: c | status: DRAFT (awaiting /fe-validate)
 
 ## Feature dictionary
-| feature | sub-hyp | entity | window | source tables | provenance | leakage guarantee | fraud/legit contrast |
+| feature | sub-hyp | entity | window class | windows | source columns (catalog) | provenance | leakage guarantee | status |
 
 ## Per-feature notes
-### card_txn_cnt_1h   [REUSED feat-velocity-windows]
+### card_amt_sum_24h   [ADAPTED feat-velocity-windows] [temporal: burst]
 - Definition: ...
-- SQL: features/h1_velocity.sql
-- Validation: 1,296,675 rows, 0% null, fraud mean 3.2 vs legit 0.4 ✅
-- Notes/gotchas: ...
+- Expected direction: <higher/lower for target, and why>
+- SQL: features/h3_velocity.sql | PySpark: features/h3_velocity_spark.py
+- Leakage guarantee: window upper bound −1s excludes current row + same-second peers
+- Status: DRAFT
 ```
 
 ## Rules
-- No feature ships unexecuted. "Should work" is not a state.
-- Every feature names its leakage guarantee explicitly (which timestamp bound
-  protects it, citing ti-label-maturity for anything touching the fraud table).
-- Features from REJECTED sub-hypotheses: don't build them; note the skip.
+- Generation-only: do not execute anything here, do not fabricate lift/AUC
+  numbers. Expected direction is a reasoned claim with a source, not a number.
+- No feature ships against a column the catalog doesn't contain.
+- Every feature's window class must be licensed by the temporal design.
 - Prefer few strong, explainable features over long tails of variants —
-  scientists must be able to defend each one to model-risk review.
+  scientists must defend each one to model-risk review.
+- If the scientist asked for a specific horizon ("short-term exposure",
+  "long-run behavior change"), that instruction overrides default window picks
+  — and gets recorded in the dictionary's window-class column.

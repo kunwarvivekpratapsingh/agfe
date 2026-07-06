@@ -20,6 +20,9 @@ pipeline reuses proven pieces and only invents what is genuinely new.
    (a matched hypothesis pulls in its feature families and gotchas).
 5. Check `brain/problems/` for similar past problem statements — if one is ≥70%
    similar, say so loudly: large parts of its workspace can be replayed.
+6. Check `brain/column-packs/` — a pack matching this problem type is the
+   single highest-value recall item: it replaces most catalog searching with a
+   curated, already-validated column shortlist for this kind of problem.
 
 ## Output — `workspaces/<slug>/recall.md`
 

@@ -1,0 +1,9 @@
+#!/bin/sh
+# Brain integrity gate: refuse commits that would corrupt the brain.
+# Installed via: git config core.hooksPath githooks
+python tools/lint_brain.py || {
+    echo ""
+    echo "commit blocked: fix brain problems (or regenerate the index with"
+    echo "  python tools/lint_brain.py --write ) and re-stage."
+    exit 1
+}

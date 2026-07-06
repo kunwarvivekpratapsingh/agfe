@@ -1,19 +1,31 @@
 # Agentic Feature Engineering Platform
 
 A Claude-Code-native system that takes a data scientist's **problem statement**
-and produces, on real payment-style data:
+and produces:
 
-1. **Understanding Space** — what the system understood: target, decision point,
-   scope, tables, assumptions, open questions (with defaults).
-2. **Hypothesis Space** — main hypotheses → testable sub-hypotheses, each
-   **evidence-checked with duckdb against the actual tables** (lift numbers, not vibes).
-3. **Feature Space** — named, leakage-safe features with **executed** SQL and
-   fraud/legit contrasts.
-4. **Compounding brain** — everything learned (including dead ends) is distilled
-   into a git-versioned memory that every future problem recalls first.
+1. **Understanding Space** — target, decision point, **temporal design**
+   (real-time vs batch vs offline; which past/future windows are legal), scope,
+   column shortlist, assumptions, open questions (with defaults).
+2. **Hypothesis Space** — main hypotheses → testable sub-hypotheses, each with a
+   temporal class and a ready-to-run check query.
+3. **Feature Space** — named, leakage-safe feature **specs in both SQL and
+   PySpark** (generation only — runs with zero data access, the normal
+   production mode).
+4. **Validation** (separate, optional) — `/fe-validate` executes checks and
+   feature SQL where data exists, upgrading verdicts with measured lift + AUC.
+5. **Compounding brain** — everything learned (including dead ends and
+   **column packs** — which of the 1000+ columns matter per problem type) is
+   distilled into a git-versioned memory that every future problem recalls first.
 
 Built entirely with Claude Skills + file tools. No services, no framework — the
 agent IS the pipeline; git is the brain's storage layer.
+
+**Production-scale ready:** tables are navigated through a searchable column
+catalog built from the business-terms sheet (`tools/catalog.py`; demo sheet has
+1,003 columns on authorization). The agent never reads a full schema — it
+searches by concept and gets back the ~15 relevant columns with business
+meaning. Brain integrity is machine-enforced (`tools/lint_brain.py`, pre-commit
+hook, generated INDEX).
 
 ## Quick start
 

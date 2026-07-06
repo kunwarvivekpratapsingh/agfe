@@ -24,7 +24,7 @@ features are almost always anchored on — the "event" whose fraud risk we score
 | avs_result | str | Address verification: `Y` / `N` / `NOT_PROVIDED`. |
 | auth_decision | str | `APPROVED` / `DECLINED`. Declines never appear in clearing_settlement. |
 | response_code | str | `00_APPROVED`, `05_DO_NOT_HONOR`, `51_INSUFFICIENT_FUNDS`, `59_SUSPECTED_FRAUD`. |
-| issuer_risk_score | float | Issuer real-time score 0–99 at auth time. Safe to use as a feature (available at decision time). |
+| issuer_risk_score | float | Issuer real-time score 0–99 at auth time. Point-in-time safe, BUT in this DEMO data it is generated from the fraud label — treat as label-contaminated; do not use as a model feature on demo data. |
 
 ## Caveats
 - **The fraud label is NOT here.** Join to `fraud` on `auth_id`. Absence of a fraud row = legit (or never reported).

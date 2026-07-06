@@ -53,6 +53,7 @@ def main() -> None:
                if any(t in r["column_type"] for t in ("INT", "DOUBLE", "FLOAT", "DECIMAL", "BOOLEAN"))
                and r["column_name"] != "auth_id"]
         print("\nfraud vs legit contrast (approved auths):")
+        print(f"  {'feature':<32} {'fraud_mean':>12} {'legit_mean':>12} {'lift':>7} {'AUC':>6}")
         for c in num:
             row = con.sql(f'''
                 SELECT avg(CASE WHEN f.auth_id IS NOT NULL THEN "{c}"::DOUBLE END),
@@ -64,7 +65,26 @@ def main() -> None:
             ''').fetchone()
             fr, lg = row
             lift = (fr / lg) if (fr is not None and lg not in (None, 0)) else float("nan")
-            print(f"  {c:<32} fraud {fr!s:>12.12} legit {lg!s:>12.12} lift {lift:6.2f}x")
+            # AUC via Mann-Whitney U on ranks: P(feature ranks fraud above legit).
+            # Average ranks handle ties; NULLs excluded (coverage shown in null rates).
+            auc_row = con.sql(f'''
+                WITH r AS (
+                    SELECT f.auth_id IS NOT NULL AS pos,
+                           rank() OVER (ORDER BY t."{c}"::DOUBLE)
+                           + (count(*) OVER (PARTITION BY t."{c}"::DOUBLE) - 1) / 2.0 AS rk
+                    FROM _feat t
+                    JOIN "authorization" a USING (auth_id)
+                    LEFT JOIN fraud f USING (auth_id)
+                    WHERE a.auth_decision = 'APPROVED' AND t."{c}" IS NOT NULL)
+                SELECT (sum(CASE WHEN pos THEN rk END)
+                        - sum(pos::INT) * (sum(pos::INT) + 1) / 2.0)
+                       / (sum(pos::INT) * (count(*) - sum(pos::INT)))
+                FROM r
+            ''').fetchone()
+            auc = auc_row[0] if auc_row and auc_row[0] is not None else float("nan")
+            fr_s = f"{fr:.4g}" if fr is not None else "n/a"
+            lg_s = f"{lg:.4g}" if lg is not None else "n/a"
+            print(f"  {c:<32} {fr_s:>12} {lg_s:>12} {lift:6.2f}x {auc:6.3f}")
 
     if args.save:
         con.execute(f"COPY _feat TO '{args.save}' (FORMAT PARQUET)")

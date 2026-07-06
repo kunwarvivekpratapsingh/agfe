@@ -24,6 +24,9 @@ fraudster adds the victim's card to THEIR device).
 | provisioning_risk_score | float | Network risk score at provisioning time, 0–99. |
 
 ## Caveats
+- **Demo-data disclosure:** the RE_PROVISION-before-fraud pattern in this table
+  is deliberately planted by `data/build_tables.py`. Lifts measured on it
+  validate the pipeline's machinery, not the real-world strength of the signal.
 - Small table, but disproportionately predictive: token age at transaction time
   (txn_ts − provisioning_ts) is one of the strongest token-fraud features.
 - `RE_PROVISION` with `id_verification_method = NONE` shortly before spend is the

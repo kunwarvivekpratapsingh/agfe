@@ -1,5 +1,19 @@
 # Feature Space: real-time token/wallet ATO scoring
 
+> ## ⚠️ Synthetic-signal disclosure — read before citing these numbers
+> The demo data simulates several fields FROM the fraud label
+> (`data/build_tables.py`). Consequences for the lifts below:
+> - **PLANTED (validates the machinery, not the science):** all provisioning
+>   features (`card_reprov_cnt_30d` 26x, `card_idv_none_prov_cnt_30d` 25.5x,
+>   `hours_since_last_prov`) — the RE_PROVISION-before-fraud pattern was
+>   deliberately planted in the data builder.
+> - **ORGANIC (real signal from the original Sparkov dataset):** amount-based
+>   features (`card_amt_z_30d`, `amt_over_max_30d`, `card_amt_sum_24h`),
+>   `night_txn_flag`, `first_time_merchant`, velocity counts.
+> - **NEVER use `issuer_risk_score` as a model feature on this demo data** —
+>   it is generated from the label (near-label leakage). On real data it's a
+>   legitimate feature; here it would produce spectacular, fake performance.
+
 ## Summary
 11 features shipped | reused: 5, adapted: 4, new: 2 | all SQL executed ✅
 (1 candidate dropped on evidence: raw `card_txn_cnt_24h`, lift 1.09x)

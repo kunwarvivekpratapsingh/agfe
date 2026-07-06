@@ -2,3 +2,4 @@ data/raw/
 data/tables/
 __pycache__/
 *.pyc
+knowledge/catalog.db
